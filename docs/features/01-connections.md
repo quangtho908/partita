@@ -11,6 +11,7 @@ Lưu nhiều cluster, kết nối an toàn, secret nằm trong Keychain.
 - Nút **Test connection**: hiện spinner, rồi báo "OK, N brokers" hoặc `KafkaError.userMessage`. Timeout cố định (vd. 10s).
 - Chọn cluster → kết nối lười (khi mở topic/group đầu tiên), hiện trạng thái (connecting / connected / error + retry) ở sidebar.
 - Sửa, nhân bản, xoá profile (xoá có xác nhận; xoá luôn secret trong Keychain).
+- **Open Demo Cluster** (menu File và nút ở empty state, T81): mở cluster mẫu trong bộ nhớ (`FakeKafkaClient`), nằm ở mục "Demo" riêng của sidebar, Local nên ghi được. Không lưu SQLite, không Keychain, không mạng; chỉ có **Close Demo**, dữ liệu mất khi thoát app. Dành cho người dùng thử và App Review.
 
 ## Lưu trữ (chốt 2026-10-31: SQLite)
 
