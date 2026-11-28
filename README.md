@@ -258,6 +258,11 @@ Layers: `KafkaManagerCore` (models, client protocol, storage), `KafkaManagerKafk
 [docs/performance-budget.md](docs/performance-budget.md), [docs/review-standard.md](docs/review-standard.md),
 [AGENTS.md](AGENTS.md).
 
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test and send changes. Report security
+vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in public issues.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Third-party licenses: [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
