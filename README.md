@@ -19,6 +19,10 @@ to Applications.
 - The release build is signed with a Developer ID and notarized by Apple.
 - The first time you connect to a cluster with a saved password, macOS may ask whether Partita can use the
   Keychain item. Choose Always Allow.
+- A Mac App Store edition is coming (link to follow). It is sandboxed and starts with its own, empty list of
+  connections: profiles and passwords saved by the download above are not visible to it.
+- No broker at hand? **File > Open Demo Cluster** opens a built-in cluster with sample data. It runs entirely on your
+  Mac, is never saved, and accepts changes until you quit.
 
 ## Quick start
 
@@ -166,7 +170,8 @@ A Production connection in read-only mode.
 
 ## Privacy
 
-- Connection profiles are stored in a SQLite file at `~/Library/Application Support/Partita/partita.sqlite`.
+- Connection profiles are stored in a SQLite file at `~/Library/Application Support/Partita/partita.sqlite` (in the
+  Mac App Store edition: inside its sandbox container, `~/Library/Containers/com.thtsolution.partita/`).
 - Passwords are stored only in the macOS Keychain (service `Partita`), never in that file, logs or error messages.
 - The app code contains no telemetry, analytics, crash reporting, update checker or other networking. The only network
   traffic is the Kafka protocol to the bootstrap servers and brokers you configured.
@@ -254,7 +259,8 @@ create and delete topics named `partita-itest-*` and groups named `partita-itest
 
 `ARCHS=arm64 scripts/package.sh` builds `dist/Partita.app` (ad-hoc signed; bundle id
 `com.thtsolution.partita`). `scripts/sign-and-notarize.sh` needs the owner's Apple account and is not run by
-development tooling. The app icon source is `resources/AppIcon-1024.png`.
+development tooling. The Mac App Store edition is `scripts/package-mas.sh` (sandboxed, built with `-DAPP_STORE`;
+`ADHOC=1` makes a local ad-hoc test build, `DRY_RUN=1` prints the signing steps). The app icon source is `resources/AppIcon-1024.png`.
 
 Layers: `PartitaCore` (models, client protocol, storage), `PartitaKafka` (librdkafka client),
 `PartitaUI` (SwiftUI), `PartitaApp` (executable). Design documents are in Vietnamese:

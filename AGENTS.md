@@ -34,4 +34,5 @@ scripts/dev.sh build | test | run
 ## Known gaps
 
 - No Kafka client yet (see open decisions in `docs/architecture.md`).
-- SwiftPM executable cannot carry entitlements/signing; an Xcode project or XcodeGen is needed before distribution.
+- Two distribution builds from the same sources (D10 in `docs/architecture.md`): Developer ID (`scripts/package.sh`) and Mac App Store (`scripts/package-mas.sh`, compile flag `APP_STORE`: sandbox, data-protection Keychain, no legacy migration). Both assemble the `.app` through `scripts/lib/app-bundle.sh`, the only place with the Info.plist. `#if APP_STORE` lives only in `Sources/PartitaApp/`.
+- The demo cluster opened from the UI is a reserved profile (`ClusterConnection.demoID`), never saved; `DemoRouting.factory` sends it to the fake client. Don't add a global demo switch.

@@ -144,6 +144,7 @@ App Sandbox bật khi đóng gói: cần `com.apple.security.network.client`; tr
 | D8 | **Lưu cục bộ bằng SQLite** (`libsqlite3` hệ thống, không dependency) sau protocol `ConnectionStore`; secret vẫn ở Keychain | Nhẹ, mở rộng được (nhật ký, cài đặt) |
 | D6 | **Deployment target macOS 14** (hỗ trợ máy cũ), chốt 2026-10-31 | Yêu cầu người dùng. API mới hơn 14 chỉ dùng sau `#available` kèm phương án thay thế; xem `development.md` |
 | D9 | **Tên sản phẩm Partita** (chốt 2026-11-28): bundle id `com.thtsolution.partita`, module `Partita*`, dữ liệu `~/Library/Application Support/Partita/partita.sqlite`, Keychain service `Partita`, biến môi trường `PARTITA_*`. Bản dev cũ ("Kafka Manager") được chuyển một lần: file SQLite (+ `-wal`/`-shm`) và item Keychain theo từng profile id (không bao giờ liệt kê keychain; xoá item cũ chỉ sau khi đọc lại bản chép) — `LegacyDataMigration` | Chính sách thương hiệu ASF cấm dùng "Kafka" trong tên sản phẩm bên thứ ba; "Kafka Manager" trùng với CMAK (tên cũ); bundle id phải chốt trước lần phát hành đầu. Mô tả: "a native macOS client for Apache Kafka®" + dòng attribution |
+| D10 | **Hai kênh phân phối** (chốt 2026-11-28, T81): Developer ID (`package.sh` + `sign-and-notarize.sh`, hardened runtime, không sandbox, login keychain, có legacy migration) và Mac App Store (`package-mas.sh`, cờ biên dịch `APP_STORE`, App Sandbox + `network.client`, Keychain data-protection, không legacy migration, `.pkg` ký Mac Installer Distribution). Cả hai có `PrivacyInfo.xcprivacy` và demo cluster mở từ UI (profile dành riêng, chọn client theo profile qua `DemoRouting`, không lưu, không mạng) | Người dùng App Store cần sandbox; người dùng hiện có giữ dữ liệu/Keychain cũ. Cờ `-Xswiftc` không đụng manifest nên `swift build` thường không bật nhầm. Reviewer không có broker (guideline 2.1) |
 
 ### Còn mở
 
@@ -160,7 +161,7 @@ App Sandbox bật khi đóng gói: cần `com.apple.security.network.client`; tr
 
 Khuynh hướng: **librdkafka (bọc tự làm hoặc qua `swift-kafka-client` nếu đủ admin)**. Cần spike ngắn: kết nối broker local, list topic, đọc 10 message, lấy lag một group — để xác nhận trước khi cam kết. Ghi kết quả vào `plans/`.
 
-**O2 · Đóng gói** — SwiftPM executable không có entitlements/signing. Cần Xcode project (hoặc XcodeGen) với App Sandbox, Developer ID, notarization trước khi phát hành. Quyết định khi gần MVP; trong lúc dev dùng `swift run`.
+**O2 · Đóng gói — ĐÃ CHỐT (D10)**: script lắp `.app` từ SwiftPM (`scripts/lib/app-bundle.sh`), không cần Xcode project.
 
 
 **O4 · Schema Registry (P2)** — dùng URLSession tự viết hay thư viện; chọn khi làm tính năng.
