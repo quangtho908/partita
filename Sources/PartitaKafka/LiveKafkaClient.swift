@@ -40,6 +40,9 @@ public actor LiveKafkaClient: KafkaClient {
 
     public static let defaultProducerIdle: Duration = .seconds(30)
 
+    /// The CA bundle TLS profiles trust (macOS's own export of the system roots), for the packaged-build self-test.
+    public static var sslCAFile: String { ConnectionSettings.sslCAFile }
+
     public init(timeout: Duration = LiveKafkaClient.defaultTimeout, producerIdle: Duration = LiveKafkaClient.defaultProducerIdle) {
         self.producerIdle = producerIdle
         let seconds = timeout.components.seconds

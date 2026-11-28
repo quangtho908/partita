@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Mac App Store build only (scripts/package-mas.sh); the Developer ID build keeps scripts/Partita.entitlements.
+     scripts/package-mas.sh signs with a generated copy that adds com.apple.application-identifier (<TEAM_ID>.<BUNDLE_ID>)
+     and com.apple.developer.team-identifier (<TEAM_ID>), so no team id is kept in the repo. Those two also give the
+     data-protection Keychain its default access group. Add keys here only with a reason written next to them. -->
+<plist version="1.0">
+<dict>
+  <!-- Required for every Mac App Store app. Profiles live in the container's Application Support. -->
+  <key>com.apple.security.app-sandbox</key><true/>
+  <!-- Outgoing TCP to the Kafka brokers the user adds (librdkafka). No server socket, no other resource. -->
+  <key>com.apple.security.network.client</key><true/>
+</dict>
+</plist>

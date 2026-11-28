@@ -8,6 +8,10 @@ import PartitaKafka
 /// Composition root. Construction does no I/O beyond resolving the database path (and, once, moving a legacy
 /// database there): the SQLite file is opened by the first list load, and the Keychain is touched only when a form
 /// saves or checks for a stored password, or by the one-time legacy Keychain migration.
+///
+/// The Mac App Store build (`-Xswiftc -DAPP_STORE`, scripts/package-mas.sh) is sandboxed: it uses the
+/// data-protection Keychain and never migrates, because the sandbox can see neither the old build's files nor its
+/// Keychain items.
 @MainActor
 final class AppEnvironment {
     let connections: ConnectionsViewModel
@@ -17,8 +21,12 @@ final class AppEnvironment {
     let clipboard = SystemClipboard()
 
     init() {
+        #if APP_STORE
+        let migrates = false
+        #else
         // A self-test run must never see or move real data.
         let migrates = SelfTest.requested == nil
+        #endif
         let store: any ConnectionStore
         var usesDefaultDatabase = false
         do {
@@ -28,7 +36,7 @@ final class AppEnvironment {
         } catch {
             store = UnavailableConnectionStore()
         }
-        let keychain = KeychainSecretStore()
+        let keychain = KeychainSecretStore(useDataProtectionKeychain: AppEnvironment.usesDataProtectionKeychain)
         let secrets: any SecretStore
         if migrates && usesDefaultDatabase {
             let migration = Task { await LegacyMigration.migrateSecrets(store: store, to: keychain) }
@@ -43,6 +51,14 @@ final class AppEnvironment {
             tester: ClientConnectionTester(factory: DefaultClientFactory.current))
         shell = ShellViewModel(connections: connections)
     }
+
+    /// The sandboxed App Store build can only use the data-protection Keychain; the Developer ID build keeps the
+    /// login keychain, where its existing items are.
+    #if APP_STORE
+    nonisolated static let usesDataProtectionKeychain = true
+    #else
+    nonisolated static let usesDataProtectionKeychain = false
+    #endif
 }
 
 /// The one place that decides which Kafka client the app talks to.
@@ -71,6 +87,10 @@ enum DefaultClientFactory {
         FakeKafkaClient.sampleData(topicCount: demoTopicCount, messagesPerPartition: demoMessagesPerPartition)
     }
 
+    /// The cluster behind the built-in demo profile: one in-memory instance, made on first connect, so changes made in
+    /// the demo (new topics, produced messages, reset offsets) survive a reconnect until the app quits.
+    private static let demoCluster = FakeKafkaClient.sampleData(topicCount: demoTopicCount, messagesPerPartition: demoMessagesPerPartition)
+
     /// A librdkafka client per profile, created lazily on connect. In a build without `vendor/` it reports why it can't work.
     static let live: ClientFactory = { _ in
         #if LIVE_KAFKA
@@ -80,9 +100,11 @@ enum DefaultClientFactory {
         #endif
     }
 
-    /// `PARTITA_DEMO=1` makes every profile talk to the built-in demo cluster; otherwise profiles talk to real brokers.
+    /// `PARTITA_DEMO=1` makes every profile talk to demo data; otherwise profiles talk to real brokers. Either way the
+    /// demo profile opened from the UI talks to `demoCluster`.
     static let current: ClientFactory = {
-        ProcessInfo.processInfo.environment["PARTITA_DEMO"] == "1" ? demo : live
+        let base = ProcessInfo.processInfo.environment["PARTITA_DEMO"] == "1" ? demo : live
+        return DemoRouting.factory(live: base, demo: { _ in demoCluster })
     }()
 }
 

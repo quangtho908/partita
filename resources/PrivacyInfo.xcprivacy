@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Privacy manifest, shipped in Contents/Resources by scripts/package.sh and scripts/package-mas.sh. Partita does no
+     tracking and collects nothing: profiles and messages stay on this Mac and go only to the brokers the user adds.
+     Required-reason APIs used by the app's own code (grep of Sources/; see docs/development.md, "Đóng gói"):
+       UserDefaults  CA92.1  LegacyMigration.swift remembers that the one-time Keychain move is done (app's own domain). -->
+<plist version="1.0">
+<dict>
+  <key>NSPrivacyTracking</key><false/>
+  <key>NSPrivacyTrackingDomains</key><array/>
+  <key>NSPrivacyCollectedDataTypes</key><array/>
+  <key>NSPrivacyAccessedAPITypes</key>
+  <array>
+    <dict>
+      <key>NSPrivacyAccessedAPIType</key><string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+      <key>NSPrivacyAccessedAPITypeReasons</key><array><string>CA92.1</string></array>
+    </dict>
+  </array>
+</dict>
+</plist>
