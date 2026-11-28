@@ -257,3 +257,7 @@ Layers: `KafkaManagerCore` (models, client protocol, storage), `KafkaManagerKafk
 [docs/architecture.md](docs/architecture.md), [docs/development.md](docs/development.md),
 [docs/performance-budget.md](docs/performance-budget.md), [docs/review-standard.md](docs/review-standard.md),
 [AGENTS.md](AGENTS.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party licenses: [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).

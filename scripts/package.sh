@@ -38,6 +38,9 @@ for bundle in "$BIN_DIR"/*.bundle; do
   [[ -e "$bundle" ]] && cp -R "$bundle" "$APP/Contents/Resources/"
 done
 
+# License texts ship with the binary: the app is MIT, and librdkafka (BSD-2) + OpenSSL (Apache-2.0) are statically linked.
+cp LICENSE THIRD_PARTY_NOTICES.txt "$APP/Contents/Resources/"
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
