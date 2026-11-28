@@ -19,6 +19,7 @@ to Applications.
 - The release build is signed with a Developer ID and notarized by Apple.
 - The first time you connect to a cluster with a saved password, macOS may ask whether Partita can use the
   Keychain item. Choose Always Allow.
+- Partita collects no data: see the [privacy policy](PRIVACY.md).
 - A Mac App Store edition is coming (link to follow). It is sandboxed and starts with its own, empty list of
   connections: profiles and passwords saved by the download above are not visible to it.
 - No broker at hand? **File > Open Demo Cluster** opens a built-in cluster with sample data. It runs entirely on your
@@ -175,6 +176,7 @@ A Production connection in read-only mode.
 - Passwords are stored only in the macOS Keychain (service `Partita`), never in that file, logs or error messages.
 - The app code contains no telemetry, analytics, crash reporting, update checker or other networking. The only network
   traffic is the Kafka protocol to the bootstrap servers and brokers you configured.
+- The full policy, including how to delete your data, is in [PRIVACY.md](PRIVACY.md).
 
 ## Troubleshooting
 
