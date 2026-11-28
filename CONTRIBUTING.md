@@ -1,6 +1,6 @@
-# Contributing to Kafka Manager
+# Contributing to Partita
 
-Thanks for your interest in improving Kafka Manager. Bug reports, fixes and small improvements are welcome.
+Thanks for your interest in improving Partita. Bug reports, fixes and small improvements are welcome.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ Thanks for your interest in improving Kafka Manager. Bug reports, fixes and smal
 ## Setup
 
 ```sh
-git clone https://github.com/quangtho908/kafka-manager-mac.git && cd kafka-manager-mac
+git clone https://github.com/quangtho908/partita.git && cd partita
 scripts/dev.sh deps    # build vendored static librdkafka + OpenSSL once (git-ignored vendor/)
 scripts/dev.sh build   # compile
 scripts/dev.sh test    # unit tests
@@ -26,8 +26,8 @@ address, the topics the tests create, and the demo environment variables.
 
 The design documents are written in Vietnamese. The main points, in short:
 
-- **Layers.** `KafkaManagerCore` holds UI-free models, the client protocol and storage, and never imports SwiftUI or
-  AppKit. `KafkaManagerUI` holds the SwiftUI views and view models. See [AGENTS.md](AGENTS.md) and
+- **Layers.** `PartitaCore` holds UI-free models, the client protocol and storage, and never imports SwiftUI or
+  AppKit. `PartitaUI` holds the SwiftUI views and view models. See [AGENTS.md](AGENTS.md) and
   [docs/architecture.md](docs/architecture.md).
 - **Concurrency.** Swift 6 strict concurrency: models are `Sendable`, all Kafka I/O goes through actors and never runs
   on the main actor, and view models are `@Observable` + `@MainActor`.
@@ -48,7 +48,7 @@ For the full rules, see [docs/development.md](docs/development.md) and the revie
 
 ## Issues
 
-Open an issue on [GitHub](https://github.com/quangtho908/kafka-manager-mac/issues). For bugs, include the app version,
+Open an issue on [GitHub](https://github.com/quangtho908/partita/issues). For bugs, include the app version,
 your macOS version, what you did, and the exact error text the app showed. Don't include passwords or message contents
 you can't share.
 
@@ -65,5 +65,5 @@ Don't report security vulnerabilities in public issues. Follow [SECURITY.md](SEC
 
 ## License
 
-Kafka Manager is licensed under the MIT License; see [LICENSE](LICENSE). By submitting a contribution, you agree that
+Partita is licensed under the MIT License; see [LICENSE](LICENSE). By submitting a contribution, you agree that
 it is licensed under the same MIT License (inbound = outbound).

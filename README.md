@@ -1,7 +1,7 @@
-# Kafka Manager
+# Partita
 
-A native macOS app for looking into Apache Kafka: browse topics and messages, send test messages, and inspect or reset
-consumer groups, without a Java runtime or a command-line client.
+Partita is a native macOS client for Apache Kafka®. Browse topics and messages, send test messages, and inspect or
+reset consumer groups, without a Java runtime or a command-line client.
 
 - **Native.** Swift and SwiftUI, with the Kafka client (librdkafka) linked into the app. Nothing else to install.
 - **Safe by default.** Clusters marked Production open read-only, and destructive actions ask you to retype a name.
@@ -12,12 +12,12 @@ consumer groups, without a Java runtime or a command-line client.
 
 ## Download and install
 
-Download `KafkaManager-0.1.0-arm64.zip` from the Releases page of this repository, unzip it and move `KafkaManager.app`
+Download `Partita-0.1.0-arm64.zip` from the Releases page of this repository, unzip it and move `Partita.app`
 to Applications.
 
 - Requires macOS 14 or later on Apple Silicon.
 - The release build is signed with a Developer ID and notarized by Apple.
-- The first time you connect to a cluster with a saved password, macOS may ask whether Kafka Manager can use the
+- The first time you connect to a cluster with a saved password, macOS may ask whether Partita can use the
   Keychain item. Choose Always Allow.
 
 ## Quick start
@@ -166,8 +166,8 @@ A Production connection in read-only mode.
 
 ## Privacy
 
-- Connection profiles are stored in a SQLite file at `~/Library/Application Support/KafkaManager/kafkamanager.sqlite`.
-- Passwords are stored only in the macOS Keychain (service `KafkaManager`), never in that file, logs or error messages.
+- Connection profiles are stored in a SQLite file at `~/Library/Application Support/Partita/partita.sqlite`.
+- Passwords are stored only in the macOS Keychain (service `Partita`), never in that file, logs or error messages.
 - The app code contains no telemetry, analytics, crash reporting, update checker or other networking. The only network
   traffic is the Kafka protocol to the bootstrap servers and brokers you configured.
 
@@ -187,7 +187,7 @@ These are the messages the app shows.
 | Stop the group's consumers first; offsets can only be changed while the group has no active members. | Reset needs an empty group. |
 | The cluster returned an error (code N). | Any other broker error; include the code when you report it. |
 
-macOS may also ask whether Kafka Manager can use a Keychain item; choose Always Allow so saved passwords are read without asking each time.
+macOS may also ask whether Partita can use a Keychain item; choose Always Allow so saved passwords are read without asking each time.
 
 ## FAQ
 
@@ -239,20 +239,25 @@ Without `vendor/` the app builds with demo data only. Dev environment variables:
 
 | Variable | Effect |
 |---|---|
-| `KAFKAMANAGER_DEMO=1` | Every profile talks to a built-in fake cluster. |
-| `KAFKAMANAGER_DEMO_TOPICS=N` | Number of demo topics (default 200, up to 20,000). |
-| `KAFKAMANAGER_DEMO_MESSAGES=N` | Demo messages per partition (default 30, up to 5,000). |
-| `KAFKAMANAGER_DATABASE=/path/file.sqlite` | Use another profile database. |
+| `PARTITA_DEMO=1` | Every profile talks to a built-in fake cluster. |
+| `PARTITA_DEMO_TOPICS=N` | Number of demo topics (default 200, up to 20,000). |
+| `PARTITA_DEMO_MESSAGES=N` | Demo messages per partition (default 30, up to 5,000). |
+| `PARTITA_DATABASE=/path/file.sqlite` | Use another profile database. |
 
-`scripts/dev.sh itest` needs a broker (default `localhost:9092`, override with `KM_ITEST_BOOTSTRAP`). The tests only
-create and delete topics named `km-itest-*` and groups named `km-itest-g-*`.
+Development builds made before the rename to Partita stored their data under `KafkaManager`. On first launch the
+app moves `~/Library/Application Support/KafkaManager/kafkamanager.sqlite` to the new location (only if the new file
+does not exist yet) and copies each profile's Keychain item from service `KafkaManager` to `Partita`, deleting the old
+item only after the copy reads back. macOS may ask once for access to the old items. `PARTITA_DATABASE` skips this.
 
-`ARCHS=arm64 scripts/package.sh` builds `dist/KafkaManager.app` (ad-hoc signed; bundle id
-`com.thtsolution.kafkamanager`). `scripts/sign-and-notarize.sh` needs the owner's Apple account and is not run by
+`scripts/dev.sh itest` needs a broker (default `localhost:9092`, override with `PARTITA_ITEST_BOOTSTRAP`). The tests only
+create and delete topics named `partita-itest-*` and groups named `partita-itest-g-*`.
+
+`ARCHS=arm64 scripts/package.sh` builds `dist/Partita.app` (ad-hoc signed; bundle id
+`com.thtsolution.partita`). `scripts/sign-and-notarize.sh` needs the owner's Apple account and is not run by
 development tooling. The app icon source is `resources/AppIcon-1024.png`.
 
-Layers: `KafkaManagerCore` (models, client protocol, storage), `KafkaManagerKafka` (librdkafka client),
-`KafkaManagerUI` (SwiftUI), `KafkaManagerApp` (executable). Design documents are in Vietnamese:
+Layers: `PartitaCore` (models, client protocol, storage), `PartitaKafka` (librdkafka client),
+`PartitaUI` (SwiftUI), `PartitaApp` (executable). Design documents are in Vietnamese:
 [docs/product.md](docs/product.md), [docs/features/](docs/features/README.md),
 [docs/architecture.md](docs/architecture.md), [docs/development.md](docs/development.md),
 [docs/performance-budget.md](docs/performance-budget.md), [docs/review-standard.md](docs/review-standard.md),
@@ -266,3 +271,8 @@ vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in pub
 ## License
 
 MIT, see [LICENSE](LICENSE). Third-party licenses: [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+
+## Trademarks
+
+Apache Kafka®, Kafka and the Kafka logo are either registered trademarks or trademarks of the Apache Software Foundation
+in the United States and/or other countries. Partita is not affiliated with or endorsed by the ASF.

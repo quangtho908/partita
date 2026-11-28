@@ -11,24 +11,24 @@ let hasVendor = FileManager.default.fileExists(atPath: "\(root)/vendor/install/l
 
 var targets: [Target] = [
     // UI-free domain + Kafka client layer. No SwiftUI/AppKit here.
-    .target(name: "KafkaManagerCore"),
+    .target(name: "PartitaCore"),
     // View models and shared UI state (Observation + Foundation only; SwiftUI views arrive with T13b).
-    .target(name: "KafkaManagerUI", dependencies: ["KafkaManagerCore"]),
+    .target(name: "PartitaUI", dependencies: ["PartitaCore"]),
     .executableTarget(
-        name: "KafkaManagerApp",
-        dependencies: ["KafkaManagerUI", "KafkaManagerCore"] + (hasVendor ? ["KafkaManagerKafka"] : []),
+        name: "PartitaApp",
+        dependencies: ["PartitaUI", "PartitaCore"] + (hasVendor ? ["PartitaKafka"] : []),
         swiftSettings: hasVendor ? [.define("LIVE_KAFKA")] : []),
-    .testTarget(name: "KafkaManagerCoreTests", dependencies: ["KafkaManagerCore"]),
-    .testTarget(name: "KafkaManagerUITests", dependencies: ["KafkaManagerUI", "KafkaManagerCore"]),
+    .testTarget(name: "PartitaCoreTests", dependencies: ["PartitaCore"]),
+    .testTarget(name: "PartitaUITests", dependencies: ["PartitaUI", "PartitaCore"]),
 ]
 
 if hasVendor {
     targets += [
-        // Headers of the vendored librdkafka. Only KafkaManagerKafka may depend on it.
+        // Headers of the vendored librdkafka. Only PartitaKafka may depend on it.
         .systemLibrary(name: "CRdKafka", path: "Sources/CRdKafka"),
         .target(
-            name: "KafkaManagerKafka",
-            dependencies: ["KafkaManagerCore", "CRdKafka"],
+            name: "PartitaKafka",
+            dependencies: ["PartitaCore", "CRdKafka"],
             linkerSettings: [
                 .unsafeFlags([
                     "\(root)/vendor/install/lib/librdkafka.a",
@@ -37,18 +37,18 @@ if hasVendor {
                 ]),
                 .linkedLibrary("z"),
             ]),
-        // Unit tests need no broker; the integration tests inside are skipped unless KM_ITEST=1 (scripts/dev.sh itest).
-        // KafkaManagerUI lets them drive a ClusterSession and ClientConnectionTester on the live client.
-        .testTarget(name: "KafkaManagerKafkaTests", dependencies: ["KafkaManagerKafka", "KafkaManagerUI", "KafkaManagerCore", "CRdKafka"]),
+        // Unit tests need no broker; the integration tests inside are skipped unless PARTITA_ITEST=1 (scripts/dev.sh itest).
+        // PartitaUI lets them drive a ClusterSession and ClientConnectionTester on the live client.
+        .testTarget(name: "PartitaKafkaTests", dependencies: ["PartitaKafka", "PartitaUI", "PartitaCore", "CRdKafka"]),
     ]
 }
 
 let package = Package(
-    name: "KafkaManager",
+    name: "Partita",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "KafkaManagerCore", targets: ["KafkaManagerCore"]),
-        .executable(name: "KafkaManager", targets: ["KafkaManagerApp"]),
+        .library(name: "PartitaCore", targets: ["PartitaCore"]),
+        .executable(name: "Partita", targets: ["PartitaApp"]),
     ],
     targets: targets
 )

@@ -1,13 +1,13 @@
 # AGENTS.md
 
-Native macOS Kafka manager (Swift 6 / SwiftUI, SwiftPM). Every entry answers: "Would an agent miss this without reading multiple files?"
+Partita: native macOS client for Apache Kafka (Swift 6 / SwiftUI, SwiftPM). Every entry answers: "Would an agent miss this without reading multiple files?"
 
 ## Layout
 
-- `Sources/KafkaManagerCore/` — UI-free domain models + Kafka client layer. Never import SwiftUI/AppKit here.
-- `Sources/KafkaManagerUI/` — `@Observable` view models and shared UI state (`LoadState`); depends on Core.
-- `Sources/KafkaManagerApp/` — SwiftUI `@main` app; depends on UI and Core.
-- `Tests/KafkaManagerCoreTests/`, `Tests/KafkaManagerUITests/` — Swift Testing (`import Testing`), not XCTest.
+- `Sources/PartitaCore/` — UI-free domain models + Kafka client layer. Never import SwiftUI/AppKit here.
+- `Sources/PartitaUI/` — `@Observable` view models and shared UI state (`LoadState`); depends on Core.
+- `Sources/PartitaApp/` — SwiftUI `@main` app; depends on UI and Core.
+- `Tests/PartitaCoreTests/`, `Tests/PartitaUITests/` — Swift Testing (`import Testing`), not XCTest.
 - `docs/` — `product.md` (tính năng/MVP), `architecture.md` (tầng + quyết định mở), `development.md` (setup/quy ước).
 
 ## Review standard (mandatory)

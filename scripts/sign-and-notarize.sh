@@ -1,32 +1,33 @@
 #!/usr/bin/env bash
-# Signs dist/KafkaManager.app with a Developer ID, notarizes it with Apple and staples the ticket. FOR THE APP'S OWNER:
+# Signs dist/Partita.app with a Developer ID, notarizes it with Apple and staples the ticket. FOR THE APP'S OWNER:
 # it uses your Apple account, so it is never run by the development tooling.
 #
 #   scripts/package.sh                                           # builds the app with the default bundle id
 #   DEVELOPER_ID_APPLICATION="Developer ID Application: Your Name (TEAMID)" \
-#   NOTARY_PROFILE=km-notary \
+#   NOTARY_PROFILE=partita-notary \
 #   scripts/sign-and-notarize.sh
 #
 # Required environment:
 #   DEVELOPER_ID_APPLICATION  signing identity name (see `security find-identity -v -p codesigning`)
 #   NOTARY_PROFILE            a notarytool keychain profile made once with `xcrun notarytool store-credentials`
 # Optional (has a default):
-#   BUNDLE_ID                 default com.thtsolution.kafkamanager; must equal the one package.sh put in the app
+#   BUNDLE_ID                 default com.thtsolution.partita; must equal the one package.sh put in the app
 # Optional:
 #   DRY_RUN=1   print every command without running it (missing variables are shown as <NAME>)
-#   MAKE_DMG=1  also build dist/KafkaManager-<version>.dmg after stapling
+#   MAKE_DMG=1  also build dist/Partita-<version>.dmg after stapling
 # No credential is read or stored by this script: the notary profile lives in your Keychain.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DRY_RUN="${DRY_RUN:-}"
-BUNDLE_ID="${BUNDLE_ID:-com.thtsolution.kafkamanager}"
-PLACEHOLDER_ID="dev.kafkamanager.app" # the old default; refused so it is never signed
-APP="dist/KafkaManager.app"
-ENTITLEMENTS="scripts/KafkaManager.entitlements"
+BUNDLE_ID="${BUNDLE_ID:-com.thtsolution.partita}"
+# Old ids (the first placeholder default, and the pre-rename bundle id): refused so they are never signed.
+REFUSED_IDS=("dev.kafkamanager.app" "com.thtsolution.kafkamanager")
+APP="dist/Partita.app"
+ENTITLEMENTS="scripts/Partita.entitlements"
 VERSION="$(tr -d '[:space:]' < VERSION)"
-ZIP="dist/KafkaManager-$VERSION-notarize.zip"
-DMG="dist/KafkaManager-$VERSION.dmg"
+ZIP="dist/Partita-$VERSION-notarize.zip"
+DMG="dist/Partita-$VERSION.dmg"
 
 missing=()
 for name in DEVELOPER_ID_APPLICATION NOTARY_PROFILE; do
@@ -47,7 +48,9 @@ run() {
 
 if [[ -z "$DRY_RUN" ]]; then
   [[ -d "$APP" ]] || { echo "$APP not found: run scripts/package.sh first" >&2; exit 1; }
-  [[ "$BUNDLE_ID" != "$PLACEHOLDER_ID" ]] || { echo "BUNDLE_ID is still the placeholder $PLACEHOLDER_ID: use your own reverse-DNS id" >&2; exit 2; }
+  for refused in "${REFUSED_IDS[@]}"; do
+    [[ "$BUNDLE_ID" != "$refused" ]] || { echo "BUNDLE_ID $refused is an old id and must not be signed: use com.thtsolution.partita or your own reverse-DNS id" >&2; exit 2; }
+  done
   built="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")"
   [[ "$built" == "$BUNDLE_ID" ]] || { echo "the app was built with id '$built', not '$BUNDLE_ID': rerun scripts/package.sh with BUNDLE_ID=$BUNDLE_ID" >&2; exit 2; }
 fi
@@ -74,7 +77,7 @@ if [[ -n "${MAKE_DMG:-}" ]]; then
   run mkdir -p "$STAGE"
   run cp -R "$APP" "$STAGE/"
   run ln -s /Applications "$STAGE/Applications"
-  run hdiutil create -volname "Kafka Manager" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+  run hdiutil create -volname "Partita" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
   run codesign --sign "$DEVELOPER_ID_APPLICATION" --timestamp "$DMG"
   run rm -rf "$STAGE"
 fi

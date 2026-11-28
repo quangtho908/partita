@@ -33,7 +33,7 @@ Cổng đỏ → không được chuyển `review`.
 - [ ] Không làm thêm tính năng ngoài task (scope creep). Phát hiện việc thiếu → báo BA, không tự thêm.
 
 ### B. Kiến trúc (BLOCKER nếu sai)
-- [ ] `KafkaManagerCore` **không** import SwiftUI/AppKit/Kafka library cụ thể.
+- [ ] `PartitaCore` **không** import SwiftUI/AppKit/Kafka library cụ thể.
 - [ ] View không gọi `KafkaClient`/store trực tiếp; đi qua view model.
 - [ ] View model chỉ phụ thuộc protocol, nhận dependency qua init (không singleton, không `static shared`).
 - [ ] Kiểu của thư viện ngoài không rò ra ngoài adapter.

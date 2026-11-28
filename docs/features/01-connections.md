@@ -14,7 +14,7 @@ Lưu nhiều cluster, kết nối an toàn, secret nằm trong Keychain.
 
 ## Lưu trữ (chốt 2026-10-31: SQLite)
 
-- Profile (không chứa secret): **SQLite** tại `~/Library/Application Support/KafkaManager/kafkamanager.sqlite`, dùng `libsqlite3` có sẵn của macOS (`import SQLite3`), **không thêm dependency**. Lý do: nhẹ (không tốn gì khi chưa mở), một nơi chung cho dữ liệu cục bộ về sau (nhật ký thao tác, cài đặt), ghi atomic có transaction.
+- Profile (không chứa secret): **SQLite** tại `~/Library/Application Support/Partita/partita.sqlite`, dùng `libsqlite3` có sẵn của macOS (`import SQLite3`), **không thêm dependency**. Lý do: nhẹ (không tốn gì khi chưa mở), một nơi chung cho dữ liệu cục bộ về sau (nhật ký thao tác, cài đặt), ghi atomic có transaction.
 - `SQLiteConnectionStore` là `actor` (handle `OpaquePointer` không rời actor), cài đặt protocol `ConnectionStore`; phần còn lại của app chỉ biết protocol (đổi lại JSON/khác không ảnh hưởng UI).
 - Schema + migration bằng `PRAGMA user_version`:
 
@@ -34,9 +34,9 @@ CREATE TABLE connections (
 ```
 
 - Mở DB lười ở lần đọc đầu (đọc danh sách profile để vẽ sidebar), `journal_mode=WAL`, `foreign_keys=ON`; câu lệnh dùng prepared statement + bind tham số (không nối chuỗi).
-- File hỏng/không mở được: đổi tên thành `kafkamanager.sqlite.corrupt-<timestamp>`, tạo DB mới, báo lỗi cho UI (không crash, không mất file cũ).
+- File hỏng/không mở được: đổi tên thành `partita.sqlite.corrupt-<timestamp>`, tạo DB mới, báo lỗi cho UI (không crash, không mất file cũ).
 - Ô password để trống khi lưu = **xoá secret** (`deletePassword`); không lưu chuỗi rỗng. Khi sửa profile, để trống ô password nghĩa là giữ nguyên (UI hiển thị "đã lưu"), có nút "Xoá password" riêng.
-- Secret: Keychain (`kSecClassGenericPassword`, service `KafkaManager`, account = profile id). `SecretStore` protocol để test bằng bản in-memory. **Không bao giờ** ghi password vào SQLite.
+- Secret: Keychain (`kSecClassGenericPassword`, service `Partita`, account = profile id). `SecretStore` protocol để test bằng bản in-memory. **Không bao giờ** ghi password vào SQLite.
 - `ClusterConnection` mở rộng (đã có từ T01): `environment`, `security`, `saslMechanism`, `username` (không có password).
 
 ## Core API

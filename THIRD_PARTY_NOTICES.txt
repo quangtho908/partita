@@ -1,6 +1,6 @@
 THIRD-PARTY NOTICES
 
-Kafka Manager statically links the third-party software listed below. Their
+Partita statically links the third-party software listed below. Their
 license texts follow in full.
 
   1. librdkafka v2.16.0 (BSD 2-Clause, plus the licenses of its bundled

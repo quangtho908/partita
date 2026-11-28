@@ -38,25 +38,25 @@ Mục tiêu: app macOS native quản lý Kafka (cluster, topic, message, consume
 
 | Target | Phụ thuộc | Nội dung |
 |---|---|---|
-| `KafkaManagerCore` | — | Model, protocol, `Fake`, `Guarded`, store, `KafkaError` |
-| `KafkaManagerKafka` *(thêm sau khi chốt client)* | Core, thư viện Kafka | `LiveKafkaClient` |
-| `KafkaManagerUI` | Core | View model (`@Observable @MainActor`) + SwiftUI view theo tính năng, `LoadState`, thành phần dùng chung. Tách riêng để view model test được (target `@main` thì không) |
-| `KafkaManagerApp` | UI, Core (+ Kafka ở composition root) | Chỉ `@main`, `AppEnvironment` (composition root), assets |
+| `PartitaCore` | — | Model, protocol, `Fake`, `Guarded`, store, `KafkaError` |
+| `PartitaKafka` *(thêm sau khi chốt client)* | Core, thư viện Kafka | `LiveKafkaClient` |
+| `PartitaUI` | Core | View model (`@Observable @MainActor`) + SwiftUI view theo tính năng, `LoadState`, thành phần dùng chung. Tách riêng để view model test được (target `@main` thì không) |
+| `PartitaApp` | UI, Core (+ Kafka ở composition root) | Chỉ `@main`, `AppEnvironment` (composition root), assets |
 
-Tách `KafkaManagerKafka` để thư viện C/ngoài chỉ nằm một chỗ: đổi client chỉ sửa target này; Core và test không bị kéo theo thời gian build/link của C.
+Tách `PartitaKafka` để thư viện C/ngoài chỉ nằm một chỗ: đổi client chỉ sửa target này; Core và test không bị kéo theo thời gian build/link của C.
 
 Cấu trúc thư mục dự kiến:
 
 ```
-Sources/KafkaManagerCore/
+Sources/PartitaCore/
   Models/        ClusterConnection, Topic*, KafkaMessage, Group*, ...
   Client/        KafkaClient, KafkaError, GuardedKafkaClient, FakeKafkaClient
-  Storage/       ConnectionStore, SecretStore (Keychain + in-memory)
-Sources/KafkaManagerUI/
+  Storage/       ConnectionStore, SecretStore (Keychain + in-memory), LegacyDataMigration
+Sources/PartitaUI/
   Features/      Connections/ Topics/ Messages/ Groups/  (View + ViewModel mỗi nhóm)
   Shared/        LoadState, StateView, ErrorBanner, extension
-Sources/KafkaManagerApp/
-  App/           KafkaManagerApp (@main), AppEnvironment (composition root)
+Sources/PartitaApp/
+  App/           PartitaApp (@main), AppEnvironment (composition root)
 ```
 
 ## 4. Luồng dữ liệu
@@ -111,8 +111,8 @@ User action ─► View ─► ViewModel (@MainActor)
 
 | Dữ liệu | Nơi lưu |
 |---|---|
-| Profile cluster (không secret) | SQLite `~/Library/Application Support/KafkaManager/kafkamanager.sqlite` (xem spec 01) |
-| Password/SASL secret | Keychain (`service = KafkaManager`, `account = profile id`) |
+| Profile cluster (không secret) | SQLite `~/Library/Application Support/Partita/partita.sqlite` (xem spec 01) |
+| Password/SASL secret | Keychain (`service = Partita`, `account = profile id`) |
 | Cert CA/client | Đường dẫn file hoặc Keychain (chốt khi làm mTLS, P2) |
 | Preference UI | `UserDefaults` / `@AppStorage` (không chứa secret) |
 
@@ -140,9 +140,10 @@ App Sandbox bật khi đóng gói: cần `com.apple.security.network.client`; tr
 | D3 | Secret trong Keychain | Yêu cầu bảo mật cơ bản |
 | D4 | Swift Testing | Chuẩn mới của Swift |
 | D5 | Xem message dùng consumer không commit offset | Không ảnh hưởng group thật |
-| D7 | **Kafka client: librdkafka v2.16.0 liên kết tĩnh + OpenSSL**, bọc trong target `KafkaManagerKafka`; config consumer giảm buffer + làm nóng metadata trước `assign` (spike T04, `plans/spike-kafka-client-result.md`) | Duy nhất đủ admin + consume, +6 MB binary, ~13 MB RSS khi đọc 500 message. Chưa kiểm chứng: TLS/SASL thật, universal, 5000 topic |
+| D7 | **Kafka client: librdkafka v2.16.0 liên kết tĩnh + OpenSSL**, bọc trong target `PartitaKafka`; config consumer giảm buffer + làm nóng metadata trước `assign` (spike T04, `plans/spike-kafka-client-result.md`) | Duy nhất đủ admin + consume, +6 MB binary, ~13 MB RSS khi đọc 500 message. Chưa kiểm chứng: TLS/SASL thật, universal, 5000 topic |
 | D8 | **Lưu cục bộ bằng SQLite** (`libsqlite3` hệ thống, không dependency) sau protocol `ConnectionStore`; secret vẫn ở Keychain | Nhẹ, mở rộng được (nhật ký, cài đặt) |
 | D6 | **Deployment target macOS 14** (hỗ trợ máy cũ), chốt 2026-10-31 | Yêu cầu người dùng. API mới hơn 14 chỉ dùng sau `#available` kèm phương án thay thế; xem `development.md` |
+| D9 | **Tên sản phẩm Partita** (chốt 2026-11-28): bundle id `com.thtsolution.partita`, module `Partita*`, dữ liệu `~/Library/Application Support/Partita/partita.sqlite`, Keychain service `Partita`, biến môi trường `PARTITA_*`. Bản dev cũ ("Kafka Manager") được chuyển một lần: file SQLite (+ `-wal`/`-shm`) và item Keychain theo từng profile id (không bao giờ liệt kê keychain; xoá item cũ chỉ sau khi đọc lại bản chép) — `LegacyDataMigration` | Chính sách thương hiệu ASF cấm dùng "Kafka" trong tên sản phẩm bên thứ ba; "Kafka Manager" trùng với CMAK (tên cũ); bundle id phải chốt trước lần phát hành đầu. Mô tả: "a native macOS client for Apache Kafka®" + dòng attribution |
 
 ### Còn mở
 
@@ -169,7 +170,7 @@ Khuynh hướng: **librdkafka (bọc tự làm hoặc qua `swift-kafka-client` n
 | Rủi ro | Giảm thiểu |
 |---|---|
 | Client Swift không đủ admin API | Spike O1 sớm; protocol cho phép ghép nhiều nguồn (consume bằng lib A, admin bằng lib B) |
-| Thư viện C làm phức tạp build/ký | Cô lập trong `KafkaManagerKafka`; thử đóng gói sớm với một target nhỏ |
+| Thư viện C làm phức tạp build/ký | Cô lập trong `PartitaKafka`; thử đóng gói sớm với một target nhỏ |
 | UI đơ khi message lớn / topic nhiều | Giới hạn, batch cập nhật, ảo hoá danh sách (xem §6, §7) |
 | Làm lệch offset group thật | D5 + test tích hợp kiểm tra bằng `kafka-consumer-groups.sh` |
 | Thao tác nhầm trên production | Read-only mặc định + `GuardedKafkaClient` + gõ lại tên để xác nhận |

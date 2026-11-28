@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds the release binary and assembles dist/KafkaManager.app, ad-hoc signed with the hardened runtime.
+# Builds the release binary and assembles dist/Partita.app, ad-hoc signed with the hardened runtime.
 #   scripts/package.sh
 # Environment (all optional):
-#   BUNDLE_ID   CFBundleIdentifier. Default com.thtsolution.kafkamanager (the registered App ID).
+#   BUNDLE_ID   CFBundleIdentifier. Default com.thtsolution.partita (the registered App ID).
 #   ICON_PNG    1024x1024 PNG for the app icon. Default: resources/AppIcon-1024.png.
 #   ARCHS       "arm64" (default) or "arm64 x86_64" for a universal binary (needs vendor built for both: scripts/build-deps.sh).
 # The version comes from the VERSION file; the build number is the number of commits on the current branch.
@@ -10,12 +10,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BUNDLE_ID="${BUNDLE_ID:-com.thtsolution.kafkamanager}"
+BUNDLE_ID="${BUNDLE_ID:-com.thtsolution.partita}"
 ARCHS="${ARCHS:-arm64}"
 VERSION="$(tr -d '[:space:]' < VERSION)"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
-APP="dist/KafkaManager.app"
-ENTITLEMENTS="scripts/KafkaManager.entitlements"
+APP="dist/Partita.app"
+ENTITLEMENTS="scripts/Partita.entitlements"
 
 [[ -f vendor/install/lib/librdkafka.a ]] || { echo "vendor/ is missing: run 'scripts/dev.sh deps' first (the app needs the live Kafka client)" >&2; exit 1; }
 
@@ -24,13 +24,13 @@ for arch in $ARCHS; do ARCH_FLAGS+=(--arch "$arch"); done
 echo "==> swift build -c release ($ARCHS)"
 swift build -c release --manifest-cache none "${ARCH_FLAGS[@]}"
 BIN_DIR="$(swift build -c release --manifest-cache none "${ARCH_FLAGS[@]}" --show-bin-path)"
-BINARY="$BIN_DIR/KafkaManager"
+BINARY="$BIN_DIR/Partita"
 [[ -x "$BINARY" ]] || { echo "missing $BINARY" >&2; exit 1; }
 
 echo "==> assembling $APP (version $VERSION, build $BUILD, id $BUNDLE_ID)"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BINARY" "$APP/Contents/MacOS/KafkaManager"
+cp "$BINARY" "$APP/Contents/MacOS/Partita"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 # SwiftPM resource bundles (none today) would sit next to the binary; copy them if a target ever adds one.
@@ -47,12 +47,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleExecutable</key><string>KafkaManager</string>
+  <key>CFBundleExecutable</key><string>Partita</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleName</key><string>Kafka Manager</string>
-  <key>CFBundleDisplayName</key><string>Kafka Manager</string>
+  <key>CFBundleName</key><string>Partita</string>
+  <key>CFBundleDisplayName</key><string>Partita</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${BUILD}</string>
@@ -60,7 +60,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
-  <key>NSHumanReadableCopyright</key><string>Copyright © Kafka Manager</string>
+  <key>NSHumanReadableCopyright</key><string>Copyright © 2026 THT Solution</string>
 </dict>
 </plist>
 PLIST
@@ -83,5 +83,5 @@ codesign -d --entitlements - --verbose=2 "$APP" 2>&1 | grep -E "flags|Identifier
 echo "==> spctl (an ad-hoc signature is expected to be REJECTED)"
 spctl -a -t exec -vv "$APP" 2>&1 || true
 echo "==> binary"
-lipo -info "$APP/Contents/MacOS/KafkaManager"
+lipo -info "$APP/Contents/MacOS/Partita"
 echo "done: $APP"

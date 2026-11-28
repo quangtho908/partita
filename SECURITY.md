@@ -16,7 +16,7 @@ discussion for a security problem.
 
 Please include:
 
-- the Kafka Manager version,
+- the Partita version,
 - your macOS version,
 - steps to reproduce, or a proof of concept,
 - the impact: what an attacker can do, and under which conditions.
@@ -32,14 +32,14 @@ and keep you updated while we work on a fix. There is no bug bounty.
 
 In scope:
 
-- the Kafka Manager app itself,
+- the Partita app itself,
 - how it handles credentials (stored in the macOS Keychain),
 - TLS and SASL connection configuration,
-- the local SQLite profile store (`~/Library/Application Support/KafkaManager/kafkamanager.sqlite`).
+- the local SQLite profile store (`~/Library/Application Support/Partita/partita.sqlite`).
 
 Out of scope:
 
 - vulnerabilities in Kafka brokers themselves; report them to the broker's vendor or the Apache Kafka project.
-- vulnerabilities in librdkafka or OpenSSL; report them to those projects. If the version bundled with Kafka Manager
+- vulnerabilities in librdkafka or OpenSSL; report them to those projects. If the version bundled with Partita
   is affected, please tell us too, so we can ship an update. The bundled versions are listed in
   [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
