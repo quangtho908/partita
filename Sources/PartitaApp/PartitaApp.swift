@@ -29,6 +29,7 @@ struct PartitaApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("New Connection") { formRequest = ConnectionFormRequest(mode: .new) }
                     .keyboardShortcut("n", modifiers: .command)
+                Button("Open Demo Cluster") { environment.connections.openDemo() }
                 Button("Refresh") { refreshToken += 1 }
                     .keyboardShortcut("r", modifiers: .command)
             }

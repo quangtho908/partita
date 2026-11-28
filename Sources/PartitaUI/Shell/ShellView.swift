@@ -234,7 +234,7 @@ private struct ConnectedColumn: View {
     private var banner: some View {
         let isReadOnly = session?.isReadOnly ?? GuardedKafkaClient.defaultReadOnly(for: connection.environment)
         let presentation = EnvironmentBannerPresentation(
-            clusterName: connection.name, environment: connection.environment, isReadOnly: isReadOnly)
+            clusterName: connection.name, environment: connection.environment, isReadOnly: isReadOnly, isDemo: connection.isDemo)
         let handler: ((Bool) -> Void)? = session == nil ? nil : { requestReadOnly($0) }
         return EnvironmentBanner(presentation: presentation, onSetReadOnly: handler)
     }

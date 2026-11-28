@@ -53,7 +53,7 @@ public final class ShellViewModel {
 
     public var selectedConnection: ClusterConnection? {
         guard let id = connections.selection else { return nil }
-        return connections.state.value?.first { $0.id == id }
+        return connections.connection(id: id)
     }
 
     public var selectedSection: ShellSection? {
@@ -109,7 +109,8 @@ public final class ShellViewModel {
     /// Clears a selection whose profile is gone, once the list is known. Does nothing while loading.
     public func pruneSelection() {
         if let loaded = connections.state.value {
-            let ids = Set(loaded.map(\.id))
+            var ids = Set(loaded.map(\.id))
+            if let demo = connections.demo { ids.insert(demo.id) }
             topicLists = topicLists.filter { ids.contains($0.key) }
             groupLists = groupLists.filter { ids.contains($0.key) }
         }

@@ -7,17 +7,23 @@ public struct EnvironmentBannerPresentation: Sendable, Equatable {
     public let clusterName: String
     public let environment: ClusterConnection.Environment
     public let isReadOnly: Bool
+    /// The built-in demo: the banner says so instead of naming an environment.
+    public let isDemo: Bool
 
-    public init(clusterName: String, environment: ClusterConnection.Environment, isReadOnly: Bool) {
+    public init(clusterName: String, environment: ClusterConnection.Environment, isReadOnly: Bool, isDemo: Bool = false) {
         self.clusterName = clusterName
         self.environment = environment
         self.isReadOnly = isReadOnly
+        self.isDemo = isDemo
     }
 
-    public var environmentLabel: String { environment.label }
+    public var environmentLabel: String {
+        isDemo ? String(localized: "Demo, sample data on this Mac") : environment.label
+    }
+
     /// First line of the banner: which cluster, in which environment.
     public var title: String { String(localized: "\(clusterName) · \(environmentLabel)") }
-    public var environmentSymbol: String { environment.symbolName }
+    public var environmentSymbol: String { isDemo ? "testtube.2" : environment.symbolName }
     public var tone: EnvironmentTone { environment.tone }
     /// Production is drawn heavier: a solid fill instead of a tint.
     public var isEmphasized: Bool { environment == .production }
@@ -47,6 +53,8 @@ public struct EnvironmentBannerPresentation: Sendable, Equatable {
     public var confirmationButtonTitle: String { String(localized: "Allow Writes") }
 
     public var accessibilityLabel: String {
-        String(localized: "\(clusterName), \(environmentLabel) environment, \(readOnlyLabel)")
+        isDemo
+            ? String(localized: "\(clusterName), demo with sample data, \(readOnlyLabel)")
+            : String(localized: "\(clusterName), \(environmentLabel) environment, \(readOnlyLabel)")
     }
 }

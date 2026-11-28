@@ -56,25 +56,39 @@ public struct ConnectionListView: View {
     }
 
     private var content: some View {
-        StateView(
+        let hasDemo = model.demo != nil
+        return StateView(
             state: model.state,
-            isEmpty: \.isEmpty,
+            isEmpty: { $0.isEmpty && !hasDemo },
             loadingTitle: String(localized: "Loading connections…"),
             failureTitle: String(localized: "Couldn't load connections"),
             emptyTitle: String(localized: "No connections yet"),
-            emptyMessage: String(localized: "Add a Kafka cluster to get started."),
+            emptyMessage: String(localized: "Add a Kafka cluster to get started, or try the demo cluster with sample data."),
             emptySymbol: "externaldrive.badge.plus",
             retry: { reloadCount += 1 },
-            emptyActions: { Button("New Connection", action: showNewForm) },
+            emptyActions: {
+                Button("New Connection", action: showNewForm)
+                Button("Open Demo Cluster", action: model.openDemo)
+            },
             content: list)
     }
 
+    /// Saved profiles, then the demo in its own section. The demo can only be closed: it has nothing to edit or delete.
     private func list(_ connections: [ClusterConnection]) -> some View {
-        List(connections, selection: $model.selection) { connection in
-            ConnectionRow(connection: connection)
+        List(selection: $model.selection) {
+            ForEach(connections) { connection in
+                ConnectionRow(connection: connection)
+            }
+            if let demo = model.demo {
+                Section("Demo") {
+                    DemoRow(connection: demo).tag(demo.id)
+                }
+            }
         }
         .contextMenu(forSelectionType: UUID.self) { ids in
-            if let connection = connection(for: ids, in: connections) {
+            if ids.first == ClusterConnection.demoID {
+                Button("Close Demo", action: model.closeDemo)
+            } else if let connection = connection(for: ids, in: connections) {
                 Button("Edit…") { formRequest = ConnectionFormRequest(mode: .edit(connection)) }
                 Button("Duplicate…") { formRequest = ConnectionFormRequest(mode: model.duplicateDraft(of: connection)) }
                 Divider()
@@ -113,6 +127,30 @@ private struct ConnectionRow: View {
                 EnvironmentBadge(environment: connection.environment)
             }
             Text(HostSummary.make(connection.bootstrapServers))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .padding(.vertical, Metrics.verticalPadding)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The demo row says what it is instead of showing an address.
+private struct DemoRow: View {
+    let connection: ClusterConnection
+
+    private enum Metrics {
+        static let spacing: Double = 2
+        static let verticalPadding: Double = 2
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.spacing) {
+            Label(connection.name, systemImage: "testtube.2")
+                .font(.headline)
+                .lineLimit(1)
+            Text("Sample data, nothing leaves this Mac")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

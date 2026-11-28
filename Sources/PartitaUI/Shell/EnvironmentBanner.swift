@@ -72,6 +72,11 @@ struct EnvironmentBanner: View {
         .frame(width: 280)
 }
 
+#Preview("Demo") {
+    EnvironmentBanner(presentation: .init(clusterName: "Demo Cluster", environment: .local, isReadOnly: false, isDemo: true), onSetReadOnly: { _ in })
+        .frame(width: 280)
+}
+
 #Preview("Production, read-only") {
     EnvironmentBanner(presentation: .init(clusterName: "prod-eu", environment: .production, isReadOnly: true), onSetReadOnly: { _ in })
         .frame(width: 280)

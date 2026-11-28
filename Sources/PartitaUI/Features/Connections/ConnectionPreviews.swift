@@ -46,6 +46,12 @@ private struct ListPreview: View {
     ListPreview(model: PreviewData.list([]))
 }
 
+#Preview("List – demo open") {
+    let model = PreviewData.list([PreviewData.plain])
+    model.openDemo()
+    return ListPreview(model: model)
+}
+
 #Preview("List – failed") {
     ListPreview(model: PreviewData.list([], failing: true))
 }

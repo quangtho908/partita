@@ -11,6 +11,8 @@ public final class ConnectionsViewModel {
     public private(set) var recoveredBackup: URL?
     /// Message for the last failed delete, until dismissed or the next delete.
     public private(set) var deleteError: String?
+    /// The built-in demo cluster while it is open. It lives only here: never saved, no secret, gone when the app quits.
+    public private(set) var demo: ClusterConnection?
 
     @ObservationIgnored private let store: any ConnectionStore
     @ObservationIgnored private let secrets: any SecretStore
@@ -65,10 +67,32 @@ public final class ConnectionsViewModel {
         deleteError = nil
     }
 
+    /// A saved profile or the open demo, by id.
+    public func connection(id: UUID) -> ClusterConnection? {
+        if let demo, demo.id == id { return demo }
+        return state.value?.first { $0.id == id }
+    }
+
+    /// Shows the demo cluster in the list and selects it. Touches neither the store nor the Keychain.
+    public func openDemo() {
+        demo = .demo
+        selection = ClusterConnection.demoID
+    }
+
+    /// Removes the demo from the list and drops its session.
+    public func closeDemo() {
+        guard demo != nil else { return }
+        demo = nil
+        if selection == ClusterConnection.demoID { selection = nil }
+        notifyObserver { await $0.connectionDeleted(id: ClusterConnection.demoID) }
+    }
+
     /// Deletes the password first so a failure never leaves a row whose secret is already gone and a stale Keychain
     /// item behind; if that fails the row stays. Once started, both steps finish and the list reflects the store.
     public func delete(id: UUID) async {
         guard !Task.isCancelled else { return }
+        // The demo has no row and no secret to delete.
+        guard id != ClusterConnection.demoID else { return closeDemo() }
         deleteError = nil
         do {
             try await secrets.deletePassword(for: id)
@@ -114,7 +138,7 @@ public final class ConnectionsViewModel {
     /// Reflects a profile the form just saved without re-reading the store. Ignored before the first load, which
     /// will pick the profile up anyway.
     public func didSave(_ connection: ClusterConnection) {
-        notifyObserverOfSave(connection)
+        notifyObserver { await $0.connectionSaved(connection) }
         guard case .loaded(var connections) = state else { return }
         if let index = connections.firstIndex(where: { $0.id == connection.id }) {
             connections[index] = connection
@@ -124,13 +148,14 @@ public final class ConnectionsViewModel {
         state = .loaded(connections)
     }
 
-    /// Deliveries are chained so the observer sees saves in order, without blocking the form's dismissal.
-    private func notifyObserverOfSave(_ connection: ClusterConnection) {
+    /// Deliveries are chained so the observer sees changes in order, without blocking the caller (e.g. the form's
+    /// dismissal).
+    private func notifyObserver(_ delivery: @escaping @MainActor (any ConnectionLifecycleObserver) async -> Void) {
         guard let observer else { return }
         let previous = pendingSync
         pendingSync = Task {
             await previous?.value
-            await observer.connectionSaved(connection)
+            await delivery(observer)
         }
     }
 
