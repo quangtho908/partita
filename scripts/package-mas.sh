@@ -103,6 +103,8 @@ fi
 
 echo "== 3. embed the provisioning profile"
 run cp "$PROVISIONING_PROFILE" "$APP/Contents/embedded.provisionprofile"
+# A profile downloaded with a browser is quarantined, and App Store Connect rejects any quarantined file (ITMS-91109).
+run xattr -cr "$APP"
 echo "== 4. entitlements with the team's app id"
 run cp "$BASE_ENTITLEMENTS" "$ENTITLEMENTS"
 run /usr/libexec/PlistBuddy \

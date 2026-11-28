@@ -82,4 +82,7 @@ PLIST
     sips -z $((size * 2)) $((size * 2)) "$WORK/icon.png" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
   done
   iconutil -c icns "$iconset" -o "$APP/Contents/Resources/AppIcon.icns"
+
+  # cp keeps extended attributes, e.g. com.apple.quarantine on a downloaded icon; signed bundles must carry none.
+  xattr -cr "$APP"
 }
